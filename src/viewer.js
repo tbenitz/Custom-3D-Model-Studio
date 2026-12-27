@@ -6,7 +6,7 @@ const r=new T.WebGLRenderer({antialias:true}),c=new T.PerspectiveCamera(34,1,.01
 document.body.append(r.domElement);r.toneMapping=T.ACESFilmicToneMapping
 r.setClearColor(0x383943)
 let ctl=new OrbitControls(c,r.domElement)
-c.position.set(.45,1.27,3.4);ctl.target.set(0,.94,0);ctl.update()
+c.position.set(.45,1.20,3.76);ctl.target.set(0,.84,0);ctl.update()
 onresize=()=>{c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();r.setPixelRatio(Math.min(1.5,devicePixelRatio));r.setSize(innerWidth,innerHeight)};onresize()
 const key=new T.DirectionalLight(0xffede1,2.1);key.position.set(-2,4,4)
 const rim=new T.DirectionalLight(0xd2d2ff,2.5);rim.position.set(2,3,-2)

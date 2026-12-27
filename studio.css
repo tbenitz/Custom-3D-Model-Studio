@@ -179,3 +179,17 @@ body.full #orientation button:not(:last-child){display:none}
 @media(max-width:1140px){:root{--sidebar:300px;--nav:78px}#heading{padding-inline:15px}#inspector{padding-inline:15px}#lens,.saved{display:none}#topbar{left:12px;top:12px}#tools,#orientation{right:12px}#orientation{top:12px}#stageInfo{left:12px}#focus button{padding:0 8px}#playing{max-width:114px}#transport{padding:0 10px}#transport .readout{margin:0 3px}}
 @media(max-width:930px){#stageInfo,.optional,#playing,footer .optional{display:none}#brand{font-size:17px;gap:6px;padding-right:12px}header{padding:0 12px;gap:7px}#commands .primary{padding:0 10px;margin-left:2px}#file button{max-width:146px}#topbar button:nth-child(2){display:none}#transport{gap:1px}#tools{right:8px}#orientation{top:10px}#focus button{font-size:0;gap:0}#sidebar{max-width:40vw}#transport .sep{margin:0 2px}}
 @media(max-width:720px){:root{--header:50px;--footer:0px;--nav:55px}#brand{font-size:0;gap:0}#file button{max-width:129px;font-size:12px}#commands .sep,.saved,#commands button:not(.primary):nth-of-type(3),footer{display:none}#work{display:grid;grid-template-columns:var(--nav) 1fr;grid-template-rows:52% 48%}nav{grid-row:1/3;padding:4px;gap:1px}nav button{font-size:9px;min-height:43px}nav button.active:before{left:-4px}#center{grid-column:2;grid-row:1}aside{grid-column:2;grid-row:2;max-width:none;width:100%;border-top:1px solid var(--border)}#grip{display:none}#heading{padding:8px 14px}#heading h1{font-size:16px}#tools{display:none}#transport{height:41px}#transport .readout{font-size:10px}#transport .icon{width:26px}#transport .readout span,#transport .sep{display:none}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.drop{height:90px}#focus{bottom:7px}#topbar,#orientation{top:7px}.hide-panel #center,.full #center{grid-row:1/3}.full #work{display:flex}.drop .badge{display:none}}
+/* Keep viewport controls clear of feet and clip controls in short panes. */
+main { container-type:size }
+@container (max-height: 490px) {
+ #focus {bottom:9px;left:12px;transform:none;gap:1px;padding:2px}
+ #focus button{font-size:0;gap:0;padding-inline:8px;height:27px}
+ #tools{top:56%;gap:1px;padding:2px}
+ #tools button{height:27px}
+ #stageInfo{display:none}
+ #toast{bottom:46px}
+}
+@container (max-height: 325px) {
+ #tools {grid-template-columns:repeat(2,1fr);top:58%}
+ #tools hr{display:none}
+}

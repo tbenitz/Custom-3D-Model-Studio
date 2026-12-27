@@ -1,3 +1,4 @@
+import {urlFor} from './resources.js'
 import * as T from 'three'
 import {I} from './icons.js'
 import {get,preload,blobURL,clearModels} from './bank.js'
@@ -37,7 +38,7 @@ const icon=(name,tip,fn,active=false,cls='')=>B(name,'',fn,cls,tip,active)
 const btn=(caption,fn,i='',cls='solid')=>B(i,caption,fn,cls)
 const row=(...s)=>'<div class="row">'+s.join('')+'</div>',line=(...s)=>'<div class="line wrap">'+s.join('')+'</div>',spread=(...s)=>'<div class="spread">'+s.join('')+'</div>',labelled=s=>'<div class="label">'+esc(s)+'</div>',hint=s=>'<p>'+esc(s)+'</p>',grow='<div class="grow"></div>',sep='<span class="sep"></span>',hr='<hr>'
 const tabs=(names,value,fn)=>'<div class="tabs">'+names.map(s=>B('',s,()=>fn(s),'',s,s===value)).join('')+'</div>'
-const tab=names=>tabs(names,sub[ui],v=>{sub[ui]=v;search='';panel(true);timeline()})
+const tab=names=>tabs(names,sub[ui],v=>{sub[ui]=v;search='';panel(true);timeline();transport()})
 const details=(name,content,open=false)=>`<details ${open?'open':''}><summary>${esc(name)}</summary>${content}</details>`
 const sel=(name,list,val,fn)=>`<label class="field">${esc(name)}<select aria-label="${esc(name)}" ${bind(e=>fn(e.target.value,e.target.selectedIndex),'change')}>${list.map(v=>`<option ${v===val?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`
 const num=(name,v,fn,min=-10,max=10,step=.1)=>`<label class="field">${esc(name)}<input type="number" value="${+v.toFixed(3)}" min="${min}" max="${max}" step="${step}" ${bind(e=>fn(clamp(+e.target.value,min,max)),'change')}></label>`
@@ -196,7 +197,7 @@ function panel(top=false){
  if(ui===7&&sub[ui]==='Projects')localProjects().catch(fail)
  if($('#drop'))dropzone()
 }
-function length(){return mode==='sequence'?P.seconds:mode==='auto'?1e5:Math.max(P.seconds&&Object.keys(A.keys).length?P.seconds:0,findClip(A,A.clip).duration,A.hand?findClip(A,A.hand).duration:0,P.audio?.duration||0)}
+function length(){return mode==='sequence'?P.seconds:mode==='auto'?1e5:Math.max((ui===4&&sub[4]==='Pose')||Object.keys(A.keys).length?P.seconds:0,findClip(A,A.clip).duration,A.hand?findClip(A,A.hand).duration:0,P.audio?.duration||0)}
 function syncAudio(){if(P.audio){if(audio.getAttribute('src')!==P.audio.src)audio.src=P.audio.src;audio.currentTime=Math.min(t,P.audio.duration);audio.playbackRate=rate;audio.muted=!!A.mix.Audio?.mute;if(playing)audio.play().catch(()=>{});else audio.pause()}else {audio.pause();audio.removeAttribute('src')}}
 function play(on=!playing){playing=on;if(on&&t>=length())t=0;syncAudio();transport()}
 function seek(n,stop=true){if(stop)playing=false;t=clamp(n,0,length());syncAudio();transport();syncCursor();draw(0);if(ui===4&&sub[4]==='Pose')panel()}
@@ -219,7 +220,7 @@ function syncCursor(){
  if($('#frame'))$('#frame').textContent='F '+Math.round(30*t)
 }
 function createPanel(){
- let list=presets.map((p,i)=>card(p.name||'Mira','',()=>usePreset(i),i===A.preset,'assets/muse'+i+'.webp')).join('')
+ let list=presets.map((p,i)=>card(p.name||'Mira','',()=>usePreset(i),i===A.preset,urlFor('assets/muse'+i+'.webp','image/webp'))).join('')
  return `<button id="drop" class="drop" ${bind(()=>file('image/*',generate,true))}><span class="badge">${I('ImagePlus',30,1.55)}</span><strong>Create from photos</strong><small>Drop images here or click to browse</small></button>`+
  spread(B('Camera','Webcam',()=>captureDialog('photo'),'minor'),B('Box','Import 3D',importDialog,'minor'))+
  (A.photos.length?referencePanel():'')+
@@ -898,5 +899,5 @@ async function boot(){
 }
 boot().catch(e=>{
  console.error(e)
- into('#loading','<h3>Could not open the studio</h3>'+hint(location.protocol==='file:'?'Open this project from GitHub Pages or a local server so the asset packs can load.':e.message)+btn('Retry in WebGL 2',()=>{localStorage.animaBackend='gl';location.reload()},'RefreshCw','primary')+btn('Start fresh',async()=>{await db('delete','current');location.reload()},'FilePlus'))
+ into('#loading','<h3>Could not open the studio</h3>'+hint(location.protocol==='file:'&&!document.querySelector('[id^=pack-]')?'Open this project from GitHub Pages or a local server so the asset packs can load.':e.message)+btn('Retry in WebGL 2',()=>{localStorage.animaBackend='gl';location.reload()},'RefreshCw','primary')+btn('Start fresh',async()=>{await db('delete','current');location.reload()},'FilePlus'))
 })

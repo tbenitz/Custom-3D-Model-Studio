@@ -1,3 +1,4 @@
+import {resource} from './resources.js'
 import {gunzipSync,unzipSync} from 'fflate'
 import groups from './manifest.json'
 import {TextureLoader,SRGBColorSpace,NoColorSpace} from 'three'
@@ -10,8 +11,7 @@ export function openBank(bank) {
   const [len,keys]=groups[bank]
   const task=Promise.all(Array.from({length:len},async(_,i)=>{
    let path='assets/'+bank+i+'.bin'
-   const r=await fetch(path)
-   if(!r.ok)throw Error('Could not load '+path+' ('+r.status+')')
+   const r=await resource(path)
    return r.blob()
   })).then(async chunks=>{
    const data=new Uint8Array(await new Blob(chunks).arrayBuffer())

@@ -57,7 +57,7 @@ export async function studio(host,doc){
  }
  function frame(h,mode='Portrait',angle=.34){
   const high=h.j.LeftEye.y,full=high*1.07;let center=V(0,high-.15,.04),height=.64
-  if(mode==='Full body'){center=V(0,full*.515,0);height=full*1.16}
+  if(mode==='Full body'){center=V(0,full*.48,0);height=full*1.27}
   if(mode==='Face'){center=V(0,high-.02,.065);height=.335}
   if(mode==='Waist'){center=V(0,full*.76,0);height=full*.61}
   if(mode==='Scene'){center=V(0,1,0);height=3.75}

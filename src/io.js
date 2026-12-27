@@ -1,3 +1,4 @@
+import {resource,urlFor} from './resources.js'
 import * as T from 'three'
 import {GLTFExporter} from 'three/addons/exporters/GLTFExporter.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -91,18 +92,18 @@ export async function gltf(h,clip,bin){
  }finally{for(const [m,mat] of prior){m.material.dispose();m.material=mat}}
 }
 export async function viewer(bytes){
- const [js,notes,uri]=await Promise.all([fetch('viewer.js').then(r=>r.text()),fetch('NOTICES.txt').then(r=>r.text()),dataURL(new Blob([bytes]))])
+ const [js,notes,uri]=await Promise.all([resource('viewer.js').then(r=>r.text()),resource('NOTICES.txt').then(r=>r.text()),dataURL(new Blob([bytes]))])
  return '<!doctype html><title>ANIMA • Character viewer</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;background:#383943;overflow:hidden}button{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);border-radius:20px;font:15px system-ui;padding:10px 25px;color:#211b2a;border:0;background:#beafff;cursor:pointer}</style><button>Loading…</button><script type="text/plain" id="model">'+uri.split(',')[1]+'</script><script>'+js.replace(/<\/script/gi,'<\\/script')+'</script><script type="text/plain" id="notices">'+notes.replace(/<\/script/gi,'<\\/script')+'</script>'
 }
 export async function loadAsset(file){
+ const local=new T.LoadingManager()
+ local.setURLModifier(s=>{if(s.startsWith('blob:')||s.startsWith('data:'))return s;throw Error('Use a file with embedded textures and buffers.')})
  let ext=file.name.split('.').at(-1).toLowerCase(),o,clips=[]
  if(ext==='obj')o=new OBJLoader().parse(await file.text())
- else if(ext==='fbx'){o=new FBXLoader().parse(await file.arrayBuffer(),'');clips=o.animations}
+ else if(ext==='fbx'){o=new FBXLoader(local).parse(await file.arrayBuffer(),'');clips=o.animations}
  else if(ext==='bvh'){const bvh=new BVHLoader().parse(await file.text());return {clip:bvh.clip}}
  else{
-  const m=new T.LoadingManager()
-  m.setURLModifier(s=>{if(s.startsWith('blob:')||s.startsWith('data:'))return s;throw Error('Embed all textures and buffers in this GLB or glTF first.')})
-  let gl=await new GLTFLoader(m).parseAsync(await file.arrayBuffer(),'');o=gl.scene;clips=gl.animations
+  let gl=await new GLTFLoader(local).parseAsync(await file.arrayBuffer(),'');o=gl.scene;clips=gl.animations
  }
  const bounds=new T.Box3().setFromObject(o),scale=1.72/Math.max(bounds.getSize(V()).y,.001)
  const pivot=new T.Group();pivot.add(o);pivot.scale.setScalar(scale)
@@ -136,7 +137,7 @@ export async function analyze(file){
  const ctx=new AudioContext(),buf=await ctx.decodeAudioData(await file.arrayBuffer())
  await ctx.close()
  const arr=buf.getChannelData(0),peaks=waveform(arr)
- const worker=new Worker('audio-worker.js')
+ const worker=new Worker(urlFor('audio-worker.js'))
  const info=await new Promise((done,no)=>{worker.onmessage=e=>done(e.data);worker.onerror=no;worker.postMessage({samples:arr,rate:buf.sampleRate})})
  worker.terminate()
  return {...info,src:await dataURL(file),name:file.name,peaks,duration:buf.duration,gain:1}

@@ -1,3 +1,4 @@
+import {urlFor} from './resources.js'
 import {FaceLandmarker,PoseLandmarker,HandLandmarker} from '@mediapipe/tasks-vision'
 import {V,canvas} from './human.js'
 import {clamp,mix} from './catalog.js'
@@ -15,7 +16,7 @@ async function detector(k,note){
   const factory={face:FaceLandmarker,hand:HandLandmarker,pose:PoseLandmarker}[k]
   const baseOptions={modelAssetBuffer:await modelData(k),delegate:'CPU'}
   const extras=k==='face'?{numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,minFaceDetectionConfidence:.42}:k==='pose'?{numPoses:1,outputSegmentationMasks:false,minPoseDetectionConfidence:.48}:{numHands:2}
-  current=await factory.createFromOptions({wasmLoaderPath:new URL('assets/vision.js',location.href).href,wasmBinaryPath:wasm},{baseOptions,runningMode:'IMAGE',...extras})
+  current=await factory.createFromOptions({wasmLoaderPath:urlFor('assets/vision.js'),wasmBinaryPath:wasm},{baseOptions,runningMode:'IMAGE',...extras})
   kind=k;return current
  }
  try{task=start();return await task}finally{task=null}
@@ -108,7 +109,7 @@ export async function fitPhotos(input,a,note,strength=.78){
  for(const stage of ['face','pose']){
   let model=await detector(stage,note)
   for(let [i,item] of photos.entries()){
-   note((stage==='pose'?'Checking silhouette and body joints':'Mapping facial landmarks')+' · '+(i+1)+' / '+photos.length)
+   note((stage==='pose'?'Checking visible body joints':'Mapping facial landmarks')+' · '+(i+1)+' / '+photos.length)
    await sleep(18)
    const result=model.detect(item.c)
    if(stage==='face'&&result.faceLandmarks?.length)item.fit=faceEstimate(item.c,result)

@@ -237,6 +237,14 @@ function reshape(g,a,r,slot){
    p[i]=x*(1+(f.fit*flare-1)*amount*(1-sleeve))+(x-Math.sign(x)*r.j.LeftArm.x)*sleeve*(f.sleeve-1)
    p[i+1]=y+(y-r.j.LeftArm.y)*(f.sleeve-1)*sleeve-(f.hem-1)*.2*edge*(1-sleeve)
    p[i+2]=z*(1+(f.fit-1)*(1-sleeve))+(z-r.j.LeftArm.z)*sleeve*(f.sleeve-1)
+   // Clear the waistband with a small eased seam allowance. The
+   // sleeve mask keeps the arms and cuffs in their fitted positions.
+   if(slot==='Top'&&a.wear.Top==='toigo_fisherman_sweater'){
+     const w=clamp((.645-y/H)*11)*(1-sleeve)
+     p[i]*=1+.115*w
+     const mid=r.j.Hips.z
+     p[i+2]=mid+(p[i+2]-mid)*(1+.185*w)
+   }
    motion[i]=.012*edge*Math.cos(y*17);motion[i+2]=.013*edge*Math.sin(x*27+y*11)
   }
  }

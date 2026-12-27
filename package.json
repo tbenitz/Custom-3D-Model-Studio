@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node build.mjs",
     "dev": "python3 -m http.server 8080",
-    "test": "python3 tests/check.py"
+    "test": "python3 tests/check.py",
+    "portable": "npm run build && node tools/standalone.mjs"
   },
   "keywords": [],
   "author": "",
